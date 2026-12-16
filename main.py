@@ -5,19 +5,26 @@ Writes one funny one-liner to /output/entry.txt.
 Self-contained: no network, no secrets, no files outside the repo.
 """
 
-import os
+from pathlib import Path
 
 ENTRY = "I washed one red sock with Dad's white shirts on Sunday, and by Monday he was smiling in a pink shirt for his passport photo."
+OUTPUT_PATH = Path("/output/entry.txt")
+MAX_CHARS = 200
+
+
+def write_entry(path: Path = OUTPUT_PATH) -> int:
+    # Fail fast if the entry ever breaks the gate (1-200 characters,
+    # one line, not only whitespace): a silent invalid write would
+    # fail grading with no clue why. Returns characters written so
+    # callers/tests can assert the exact gate size.
+    if "\n" in ENTRY or ENTRY != ENTRY.strip() or not 1 <= len(ENTRY) <= MAX_CHARS:
+        raise ValueError("entry must be one line of 1-200 characters")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path.write_text(ENTRY, encoding="utf-8")
 
 
 def main() -> None:
-    # Fail fast if the entry ever breaks the gate (1-200 characters):
-    # a silent invalid write would fail grading with no clue why.
-    if "\n" in ENTRY or not 1 <= len(ENTRY) <= 200:
-        raise ValueError("entry must be one line of 1-200 characters")
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+    write_entry()
 
 
 if __name__ == "__main__":
